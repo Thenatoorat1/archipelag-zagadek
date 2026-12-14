@@ -1413,19 +1413,19 @@ function drawPenFloor(c,o){const [cx,cy]=iso(o.x,o.y);diamond(c,cx,cy,HW*3-4,HH*
 function boatFog(c,x,y,a,t,n){c.save();for(let i=0;i<n;i++){const ph=i*1.7+t*.15,fx=x+Math.cos(ph)*(40+i*14)+Math.sin(t*.3+i)*10,fy=y+Math.sin(ph*1.3)*(14+i*5)-10;const g=c.createRadialGradient(fx,fy,4,fx,fy,60+i*8);g.addColorStop(0,`rgba(225,236,240,${a})`);g.addColorStop(1,'rgba(225,236,240,0)');c.fillStyle=g;c.beginPath();c.ellipse(fx,fy,70+i*10,34+i*4,0,0,6.28);c.fill();}c.restore();}
 function drawBoat(c,cx,cy,o,t){
   if(o.arrive){const k=clamp(o.arrive.t/o.arrive.dur,0,1),e=1-Math.pow(1-k,2.2);const [lx,ly]=LV[0]&&LV[0].boatLand||[o.x,o.y-1];let vx=o.x-lx,vy=o.y-ly;const n=Math.hypot(vx,vy)||1;vx/=n;vy/=n;const dist=10*(1-e);const [ox,oy]=isoV(vx*dist,vy*dist);
-    const sx=cx+ox,sy=cy+oy;boatFog(c,sx,sy,.42*(1-k*.85),t,5);c.save();c.globalAlpha*=clamp(k*3,0,1);drawBoat(c,sx,sy,{x:o.x,y:o.y,id:o.id},t);c.restore();
+    const sx=cx+ox,sy=cy+oy;boatFog(c,sx,sy,.42*(1-k*.85),t,5);c.save();c.globalAlpha*=clamp(k*3,0,1);let hd=Math.atan2(-vy,-vx),dd=0-hd;dd=Math.atan2(Math.sin(dd),Math.cos(dd));const sm=clamp((k-.72)/.28,0,1),mix=sm*sm*(3-2*sm);const ang=Math.PI/4+hd+dd*mix;drawBoat(c,sx,sy,{x:o.x,y:o.y,id:o.id,ang},t);c.restore();
     c.strokeStyle=`rgba(255,255,255,${.35*(1-k)})`;c.lineWidth=1.5;c.beginPath();c.moveTo(sx,sy+6);c.lineTo(sx+ox*.25,sy+oy*.25+6);c.stroke();
     boatFog(c,sx,sy+8,.22*(1-k),t+3,3);return;}
-  const b=Math.sin(t*1.4+o.x)*1.8,y0=cy+b;
+  const b=Math.sin(t*1.4+o.x)*1.8,y0=cy+b;const A=o.ang!=null?o.ang:Math.PI/4,ph0=A-Math.PI/4;
   c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=1.5;const rp=(t*.6)%1;c.beginPath();c.ellipse(cx,cy+4,40+rp*14,13+rp*5,0,0,Math.PI*2);c.stroke();
-  const hull=(dy,col,sc)=>{c.save();c.translate(cx,y0+dy);c.scale(1,.5);c.rotate(Math.PI/4);c.scale(sc,sc);c.beginPath();c.moveTo(-32,0);c.quadraticCurveTo(-30,-13,0,-13);c.lineTo(22,-12);c.quadraticCurveTo(40,-6,46,0);c.quadraticCurveTo(40,6,22,12);c.lineTo(0,13);c.quadraticCurveTo(-30,13,-32,0);c.closePath();c.fillStyle=col;c.fill();c.restore();};
+  const hull=(dy,col,sc)=>{c.save();c.translate(cx,y0+dy);c.scale(1,.5);c.rotate(A);c.scale(sc,sc);c.beginPath();c.moveTo(-32,0);c.quadraticCurveTo(-30,-13,0,-13);c.lineTo(22,-12);c.quadraticCurveTo(40,-6,46,0);c.quadraticCurveTo(40,6,22,12);c.lineTo(0,13);c.quadraticCurveTo(-30,13,-32,0);c.closePath();c.fillStyle=col;c.fill();c.restore();};
   hull(9,'#4a2f1b',1);hull(4,'#6b4628',1);hull(0,'#a0703f',1);hull(-1,'#5a3a22',.84);
-  c.save();c.translate(cx,y0-1);c.scale(1,.5);c.rotate(Math.PI/4);c.strokeStyle='rgba(160,110,60,.7)';c.lineWidth=1.2;for(const yy of [-5,0,5]){c.beginPath();c.moveTo(-22,yy);c.lineTo(32,yy);c.stroke();}c.fillStyle='#8c6038';c.fillRect(-4,-11,5,22);c.restore();
+  c.save();c.translate(cx,y0-1);c.scale(1,.5);c.rotate(A);c.strokeStyle='rgba(160,110,60,.7)';c.lineWidth=1.2;for(const yy of [-5,0,5]){c.beginPath();c.moveTo(-22,yy);c.lineTo(32,yy);c.stroke();}c.fillStyle='#8c6038';c.fillRect(-4,-11,5,22);c.restore();
   c.strokeStyle='#5a3a22';c.lineWidth=3.5;c.beginPath();c.moveTo(cx+2,y0-2);c.lineTo(cx+2,y0-66);c.stroke();
   const fl=Math.sin(t*2)*3;c.fillStyle='rgba(240,232,210,.96)';c.beginPath();c.moveTo(cx+4,y0-62);c.quadraticCurveTo(cx+28+fl,y0-46,cx+26+fl,y0-18);c.lineTo(cx+4,y0-12);c.closePath();c.fill();
   c.fillStyle='rgba(200,80,60,.85)';c.beginPath();c.moveTo(cx+4,y0-62);c.quadraticCurveTo(cx+28+fl,y0-46,cx+27+fl,y0-38);c.lineTo(cx+4,y0-44);c.closePath();c.fill();
   c.fillStyle='#c64a2f';c.beginPath();c.moveTo(cx+2,y0-66);c.lineTo(cx-10+fl,y0-63);c.lineTo(cx+2,y0-60);c.fill();
-  const [lx,ly]=isoR(-.45,0);c.fillStyle='#3a332d';c.fillRect(cx+lx-3,y0+ly-16,6,8);c.fillStyle='#ffd27a';c.fillRect(cx+lx-2,y0+ly-15,4,6);
+  const [lx,ly]=isoR(-.45*Math.cos(ph0),-.45*Math.sin(ph0));c.fillStyle='#3a332d';c.fillRect(cx+lx-3,y0+ly-16,6,8);c.fillStyle='#ffd27a';c.fillRect(cx+lx-2,y0+ly-15,4,6);
 }
 
 /* ================= DRAW: WRECK & BEACON ================= */
