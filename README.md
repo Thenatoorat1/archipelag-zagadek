@@ -21,7 +21,28 @@ i wejdź na http://localhost:8000. Gra działa też z GitHub Pages.
 
 ## Zawartość
 
-- 9 map: Wyspa Latarni, Wyspa Mgieł, Jaskinia Echa, Wyspa Szronu, Wyspa Ognia, Wyspa Piasków, Wyspa Pierścienia, Księżyc, Veyra
+- 17 map plus Wyspa dnia: Wyspa Latarni, Wyspa Mgieł, Jaskinia Echa, Wyspa Szronu, Wyspa Ognia, Wyspa Piasków, Wyspa Pierścienia, Księżyc, Veyra
 - Głód, pragnienie, temperatura, tlen, pogoda, dzień i noc
 - Kreator postaci, umiejętności, warsztat, zadania od postaci
 - Muzyka i efekty dźwiękowe wygenerowane w Magnific
+
+## Wyspa dnia
+
+Codziennie nowa wyspa z jednego ziarna (data UTC), ta sama dla wszystkich graczy. Menu ☰ → „Wyspa dnia” albo link z `?daily`. Po ukończeniu gra tworzy kartę wyniku (miniatura wyspy, czas, wynik) do udostępnienia.
+
+## Timelapse Przystani
+
+W obozie na Przystani: palenisko → „Timelapse Przystani”. Gra odtwarza rozbudowę obozu i nagrywa ją jako klip (MP4 albo WebM, zależnie od przeglądarki).
+
+## Reklamy
+
+Trzy reklamy nagradzane: naprawa narzędzia, powrót w miejscu omdlenia, podwójny plon z ogrodu. SDK CrazyGames ładuje się tylko na CrazyGames (lub z `?useLocalSdk=true`). Podgląd bez portalu: `?adtest`.
+
+## Kontrola rozwiązywalności
+
+```
+npm i --no-save playwright-core@1
+node tests/check.mjs 60
+```
+
+Sprawdza, czy na każdej wyspie da się dojść do wszystkich kluczowych obiektów, czy generator Wyspy dnia daje rozwiązywalne wyspy przez 60 kolejnych dni i czy bot przechodzi dzisiejszą wyspę. Uruchamia się też automatycznie w GitHub Actions przy każdym pushu.
