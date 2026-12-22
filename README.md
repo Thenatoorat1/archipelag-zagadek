@@ -17,7 +17,7 @@ i wejdź na http://localhost:8000. Gra działa też z GitHub Pages.
 - Klik / stuknięcie: chodzenie, zbieranie, walka
 - Rolka: przybliżanie, wciśnięta rolka: przesuwanie mapy, C: powrót kamery do postaci
 - Q / E: obrót kamery
-- Telefon: dwa palce przybliżają i przesuwają mapę
+- Telefon: stuknięcie to ruch, przeciągnięcie palcem przesuwa mapę, dwa palce przybliżają
 
 ## Zawartość
 
@@ -45,4 +45,6 @@ npm i --no-save playwright-core@1
 node tests/check.mjs 60
 ```
 
-Sprawdza, czy na każdej wyspie da się dojść do wszystkich kluczowych obiektów, czy generator Wyspy dnia daje rozwiązywalne wyspy przez 60 kolejnych dni i czy bot przechodzi dzisiejszą wyspę. Uruchamia się też automatycznie w GitHub Actions przy każdym pushu.
+Sprawdza, czy na każdej wyspie da się dojść do wszystkich kluczowych obiektów, czy generator Wyspy dnia daje rozwiązywalne wyspy przez 60 kolejnych dni i czy bot przechodzi dzisiejszą wyspę. `node tests/touch.mjs` sprawdza sterowanie dotykiem, myszą i klawiszem C.
+
+Oba testy uruchamiają się też automatycznie w GitHub Actions przy każdym pushu.
