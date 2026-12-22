@@ -12,3 +12,6 @@ jobs:
       - run: node tests/check.mjs 60
         env:
           CHROME: /usr/bin/google-chrome
+      - run: node tests/touch.mjs
+        env:
+          CHROME: /usr/bin/google-chrome
