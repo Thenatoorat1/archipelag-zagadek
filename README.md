@@ -15,7 +15,8 @@ i wejdź na http://localhost:8000. Gra działa też z GitHub Pages.
 ## Sterowanie
 
 - Klik / stuknięcie: chodzenie, zbieranie, walka
-- Rolka: przybliżanie, wciśnięta rolka: przesuwanie mapy, C: powrót kamery do postaci
+- Przeciągnięcie lewym przyciskiem myszy lub wciśniętą rolką: przesuwanie mapy
+- Rolka: przybliżanie, C: powrót kamery do postaci
 - Q / E: obrót kamery
 - Telefon: stuknięcie to ruch, przeciągnięcie palcem przesuwa mapę, dwa palce przybliżają
 
