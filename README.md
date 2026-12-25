@@ -48,4 +48,6 @@ node tests/check.mjs 60
 
 Sprawdza, czy na każdej wyspie da się dojść do wszystkich kluczowych obiektów, czy generator Wyspy dnia daje rozwiązywalne wyspy przez 60 kolejnych dni i czy bot przechodzi dzisiejszą wyspę. `node tests/touch.mjs` sprawdza sterowanie dotykiem, myszą i klawiszem C.
 
-Oba testy uruchamiają się też automatycznie w GitHub Actions przy każdym pushu.
+`node tests/return.mjs` sprawdza powroty: zapis nie ginie z ekranu tytułowego, obóz rośnie pod nieobecność (jeden dzień obozu na 8 godzin, najwyżej trzy), seria dni na Wyspie dnia odblokowuje nakrycia głowy.
+
+Testy uruchamiają się też automatycznie w GitHub Actions przy każdym pushu.
