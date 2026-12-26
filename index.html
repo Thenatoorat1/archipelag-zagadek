@@ -2058,20 +2058,22 @@ function fenceLine(c,ax,ay,bx,by){
 }
 function drawPenFloor(c,o){const [cx,cy]=iso(o.x,o.y);diamond(c,cx,cy,HW*3-4,HH*3-2,'rgba(196,160,80,.35)');for(let i=0;i<14;i++){const u=hash(o.id,i,3)*2-1,v=hash(i,o.id,4)*2-1;if(Math.abs(u)+Math.abs(v)>.9)continue;c.strokeStyle='rgba(230,200,110,.6)';c.lineWidth=1;c.beginPath();const x=cx+u*80,y=cy+v*40;c.moveTo(x-3,y);c.lineTo(x+3,y-1);c.stroke();}}
 function boatFog(c,x,y,a,t,n){c.save();for(let i=0;i<n;i++){const ph=i*1.7+t*.15,fx=x+Math.cos(ph)*(40+i*14)+Math.sin(t*.3+i)*10,fy=y+Math.sin(ph*1.3)*(14+i*5)-10;const g=c.createRadialGradient(fx,fy,4,fx,fy,60+i*8);g.addColorStop(0,`rgba(225,236,240,${a})`);g.addColorStop(1,'rgba(225,236,240,0)');c.fillStyle=g;c.beginPath();c.ellipse(fx,fy,70+i*10,34+i*4,0,0,6.28);c.fill();}c.restore();}
+function mooredAng(){let dx=1,dy=0;if(lv.def&&lv.def.home&&lv.boatLand&&lv.boat){const a=lv.boat[0]-lv.boatLand[0],b=lv.boat[1]-lv.boatLand[1];if(a||b){dx=a;dy=b;}}const [vx,vy]=rd(dx,dy);return Math.PI/4+Math.atan2(vy,vx);}
 function drawBoat(c,cx,cy,o,t){
   if(o.arrive){const k=clamp(o.arrive.t/o.arrive.dur,0,1),e=1-Math.pow(1-k,2.2);const [lx,ly]=LV[0]&&LV[0].boatLand||[o.x,o.y-1];let vx=o.x-lx,vy=o.y-ly;const n=Math.hypot(vx,vy)||1;vx/=n;vy/=n;const dist=10*(1-e);const [ox,oy]=isoV(vx*dist,vy*dist);
-    const sx=cx+ox,sy=cy+oy;boatFog(c,sx,sy,.42*(1-k*.85),t,5);c.save();c.globalAlpha*=clamp(k*3,0,1);let hd=Math.atan2(-vy,-vx),dd=0-hd;dd=Math.atan2(Math.sin(dd),Math.cos(dd));const sm=clamp((k-.72)/.28,0,1),mix=sm*sm*(3-2*sm);const ang=Math.PI/4+hd+dd*mix;drawArt(c,'boat',{x:o.x,y:o.y,id:o.id,ang},sx,sy,t);c.restore();
+    const sx=cx+ox,sy=cy+oy;boatFog(c,sx,sy,.42*(1-k*.85),t,5);c.save();c.globalAlpha*=clamp(k*3,0,1);const [hx,hy]=rd(-vx,-vy),end=mooredAng();let hd=Math.atan2(hy,hx),dd=end-Math.PI/4-hd;dd=Math.atan2(Math.sin(dd),Math.cos(dd));const sm=clamp((k-.72)/.28,0,1),mix=sm*sm*(3-2*sm);const ang=Math.PI/4+hd+dd*mix;drawArt(c,'boat',{x:o.x,y:o.y,id:o.id,ang},sx,sy,t);c.restore();
     c.strokeStyle=`rgba(255,255,255,${.35*(1-k)})`;c.lineWidth=1.5;c.beginPath();c.moveTo(sx,sy+6);c.lineTo(sx+ox*.25,sy+oy*.25+6);c.stroke();
     boatFog(c,sx,sy+8,.22*(1-k),t+3,3);return;}
-  const b=Math.sin(t*1.4+o.x)*1.8,y0=cy+b;let A=o.ang!=null?o.ang:Math.PI/4;if(o.ang==null&&lv.def&&lv.def.home&&lv.boatLand&&lv.boat){const ddx=lv.boat[0]-lv.boatLand[0],ddy=lv.boat[1]-lv.boatLand[1];if(ddx||ddy)A=Math.PI/4+Math.atan2(ddy,ddx);}const ph0=A-Math.PI/4;
+  const b=Math.sin(t*1.4+o.x)*1.8,y0=cy+b;const A=o.ang!=null?o.ang:mooredAng();const ph0=A-Math.PI/4;
   beneath(c,c=>{c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1.5;const rp=(t*.6)%1;c.beginPath();c.ellipse(cx,cy+4,40+rp*14,13+rp*5,0,0,Math.PI*2);c.stroke();});
   const hull=(dy,col,sc)=>{c.save();c.translate(cx,y0+dy);c.scale(1,.5);c.rotate(A);c.scale(sc,sc);c.beginPath();c.moveTo(-32,0);c.quadraticCurveTo(-30,-13,0,-13);c.lineTo(22,-12);c.quadraticCurveTo(40,-6,46,0);c.quadraticCurveTo(40,6,22,12);c.lineTo(0,13);c.quadraticCurveTo(-30,13,-32,0);c.closePath();c.fillStyle=col;c.fill();c.restore();};
   hull(9,'#4a2f1b',1);hull(6.6,'#7a5230',1);hull(4.2,'#5a3a22',1);hull(3.4,'#8a5e36',1);hull(.8,'#4a2f1b',1);hull(0,'#b9854c',1);hull(-1,'#4a2f1b',.86);hull(-.4,'#6b4628',.82);
   c.save();c.translate(cx,y0-1);c.scale(1,.5);c.rotate(A);c.strokeStyle='rgba(160,110,60,.7)';c.lineWidth=1.2;for(const yy of [-5,0,5]){c.beginPath();c.moveTo(-22,yy);c.lineTo(32,yy);c.stroke();}c.fillStyle='#8c6038';c.fillRect(-4,-11,5,22);c.restore();
+  c.save();if(Math.cos(A)<-.01){c.translate(2*cx+4,0);c.scale(-1,1);}
   c.strokeStyle='#6b4628';c.lineWidth=3.6;c.beginPath();c.moveTo(cx+2,y0-2);c.lineTo(cx+2,y0-66);c.stroke();inkLine(c,[[cx+1,y0-3],[cx+1,y0-65]],'#a87a4a',1.1);inkLine(c,[[cx+2,y0-64],[cx-22,y0-3]],'rgba(74,47,27,.7)',.8);
   const fl=Math.sin(t*2)*3;c.fillStyle='#f3ead2';c.beginPath();c.moveTo(cx+4,y0-62);c.quadraticCurveTo(cx+28+fl,y0-46,cx+26+fl,y0-18);c.lineTo(cx+4,y0-12);c.closePath();c.fill();
   {const q=c;q.save();trace(q,[[cx+4,y0-62],[cx+28+fl,y0-46,cx+26+fl,y0-18],[cx+4,y0-12]]);q.clip();trace(q,[[cx+12,y0-60],[cx+24+fl,y0-40,cx+14+fl*.6,y0-12],[cx+40,y0-10],[cx+40,y0-60]]);q.fillStyle='rgba(120,90,80,.2)';q.fill();q.restore();for(const [a,b] of [[-34,-29],[-24,-21]])inkLine(q,[[cx+5,y0+a],[cx+15,y0+a+3,cx+24+fl,y0+b]],'rgba(110,84,60,.5)',.8);}c.fillStyle='#d05a42';c.beginPath();c.moveTo(cx+4,y0-62);c.quadraticCurveTo(cx+28+fl,y0-46,cx+27+fl,y0-38);c.lineTo(cx+4,y0-44);c.closePath();c.fill();
-  trace(c,[[cx+4,y0-62],[cx+28+fl,y0-46,cx+26+fl,y0-18],[cx+4,y0-12]]);c.strokeStyle='#5a3a2a';c.lineWidth=.8;c.stroke();c.fillStyle='#c64a2f';c.beginPath();c.moveTo(cx+2,y0-66);c.lineTo(cx-10+fl,y0-63);c.lineTo(cx+2,y0-60);c.fill();
+  trace(c,[[cx+4,y0-62],[cx+28+fl,y0-46,cx+26+fl,y0-18],[cx+4,y0-12]]);c.strokeStyle='#5a3a2a';c.lineWidth=.8;c.stroke();c.fillStyle='#c64a2f';c.beginPath();c.moveTo(cx+2,y0-66);c.lineTo(cx-10+fl,y0-63);c.lineTo(cx+2,y0-60);c.fill();c.restore();
   const [lx,ly]=isoR(-.45*Math.cos(ph0),-.45*Math.sin(ph0));c.fillStyle='#3a332d';c.fillRect(cx+lx-3,y0+ly-16,6,8);c.fillStyle='#ffd27a';c.fillRect(cx+lx-2,y0+ly-15,4,6);
 }
 
@@ -2608,7 +2610,7 @@ function drawBench(c,cx,cy,o,t){shadow(c,cx+5,cy+4,30,11,.28);const P=(dx,dy,h)=
   if(o.lv>=2){const q=P(.55,.35,0);ell(c,q[0],q[1],8,4,'#555');c.fillStyle='#4a4a50';c.fillRect(q[0]-6,q[1]-14,12,14);c.fillStyle='#6a6a72';c.fillRect(q[0]-9,q[1]-18,18,5);
     const sh=P(-.3,-.5,0);c.fillStyle='#6b4628';c.fillRect(sh[0]-2,sh[1]-40,3,40);c.fillRect(sh[0]+18,sh[1]-30,3,30);for(const h of [14,26,38]){c.fillStyle='#8c6038';c.beginPath();c.moveTo(sh[0]-2,sh[1]-h);c.lineTo(sh[0]+21,sh[1]-h+10);c.lineTo(sh[0]+21,sh[1]-h+12);c.lineTo(sh[0]-2,sh[1]-h+2);c.fill();}
     circ(c,sh[0]+6,sh[1]-30,2.6,'#7fe6ff');ell(c,sh[0]+12,sh[1]-17,3,2,'#c9a046');}}
-function drawDock(c,cx,cy,o,t){const L=lv.boat||[o.x,o.y+1];const BL=lv.boatLand||[L[0],L[1]-1];const wdx=Math.sign(L[0]-BL[0]),wdy=Math.sign(L[1]-BL[1]);let vx,vy;if(wdx||wdy){[vx,vy]=isoR(wdx,wdy);}else{const [bx,by]=iso(L[0],L[1]),[ox,oy]=iso(o.x,o.y);vx=bx-ox;vy=by-oy;}const n=Math.hypot(vx,vy)||1;vx/=n;vy/=n;const nx=-vy,ny=vx;
+function drawDock(c,cx,cy,o,t){const L=lv.boat||[o.x,o.y+1];const BL=lv.boatLand||[L[0],L[1]-1];const wdx=Math.sign(L[0]-BL[0]),wdy=Math.sign(L[1]-BL[1]);let vx,vy;if(wdx||wdy){[vx,vy]=isoV(wdx,wdy);}else{const [bx,by]=iso(L[0],L[1]),[ox,oy]=iso(o.x,o.y);vx=bx-ox;vy=by-oy;}const n=Math.hypot(vx,vy)||1;vx/=n;vy/=n;const nx=-vy,ny=vx;
   for(let i=0;i<6;i++){const d=i*9-6,x=cx+vx*d,y=cy+vy*d;poly(c,[[x+nx*12,y+ny*12],[x+nx*12+vx*8,y+ny*12+vy*8],[x-nx*12+vx*8,y-ny*12+vy*8],[x-nx*12,y-ny*12]],['#9a7448','#b18a56','#a37c4a'][i%3]);inkLine(c,[[x+nx*11,y+ny*11+.8],[x-nx*11,y-ny*11+.8]],'rgba(255,230,184,.4)',1);for(const s of [-9,9])circ(c,x+nx*s+vx*4,y+ny*s+vy*4,.7,'#4a3018');c.strokeStyle='rgba(60,40,20,.5)';c.lineWidth=.8;c.beginPath();c.moveTo(x+nx*12,y+ny*12);c.lineTo(x-nx*12,y-ny*12);c.stroke();}
   for(const s of [1,-1])for(const d of [8,42]){const x=cx+vx*d+nx*13*s,y=cy+vy*d+ny*13*s;c.fillStyle=cyl(c,x-2.6,x+2.6,'#a87a4a','#5e3f24');c.fillRect(x-2.6,y-10,5.2,14);inkLine(c,[[x-2.6,y-5],[x+2.6,y-5]],'#e0cfa6',1.6);ell(c,x,y-10,2,1,'#8c6038');}
   if(o.lv>=2){const x=cx-nx*26,y=cy-ny*26;c.fillStyle='#6b4628';c.fillRect(x-14,y-26,3,26);c.fillRect(x+12,y-26,3,26);c.strokeStyle='rgba(220,210,180,.75)';c.lineWidth=.7;for(let k=0;k<6;k++){c.beginPath();c.moveTo(x-12,y-24+k*3.5);c.quadraticCurveTo(x,y-20+k*3.5,x+13,y-24+k*3.5);c.stroke();}for(let k=0;k<7;k++){c.beginPath();c.moveTo(x-12+k*4,y-24);c.lineTo(x-12+k*4,y-4);c.stroke();}
@@ -4177,7 +4179,7 @@ function tPlayer(c,x,y,t,o={}){drawPerson(c,x,y,Object.assign({st:styleOf(look||
 
 const TUT=[
  {k:'Witaj',h:'Rozbitek na archipelagu',p:'Sztorm wyrzucił cię na wyspę. Musisz przetrwać, rozwiązać zagadki wysp i odnaleźć drogę dalej: łodzią, a potem jeszcze dalej.',
-  d(c,w,h,t){tSea(c,w,h,t);const ox=w/2,oy=h/2-70;tIsland(c,ox,oy,5,t);const [px,py]=tIso(ox,oy,2,2);drawObj(c,{type:'palm',x:0,y:0,id:1},...tIso(ox,oy,1,3),t);drawObj(c,{type:'boat',x:0,y:0,id:2,wreck:true},...tIso(ox,oy,4,1),t);tPlayer(c,px,py,t,{bob:Math.sin(t*2)*.6});
+  d(c,w,h,t){tSea(c,w,h,t);const ox=w/2,oy=h/2-70;tIsland(c,ox,oy,5,t);const [px,py]=tIso(ox,oy,2,2);drawObj(c,{type:'palm',x:0,y:0,id:1},...tIso(ox,oy,1,3),t);drawObj(c,{type:'boat',x:0,y:0,id:2,wreck:true,ang:Math.PI/4},...tIso(ox,oy,4,1),t);tPlayer(c,px,py,t,{bob:Math.sin(t*2)*.6});
    c.save();c.globalAlpha=.6+.4*Math.sin(t*2);tLabel(c,px,py-86,'To ty!','#ffd98a');c.restore();}},
  {k:'Ruch',h:'Stuknij, by iść',p:'Kliknij albo stuknij pole na mapie, a postać sama tam dojdzie. Podświetlone pole pokazuje, w co celujesz.',
   d(c,w,h,t){tSea(c,w,h,t);const ox=w/2,oy=h/2-70;tIsland(c,ox,oy,5,t);const u=(t%4)/4;const A=tIso(ox,oy,1,1),B=tIso(ox,oy,3,3);
@@ -4241,7 +4243,7 @@ const TUT=[
  {k:'Podróże',h:'Łódź i kamienny pierścień',p:'Gdy rozwiążesz zagadki wyspy, kapitan Mira zabierze cię łodzią dalej. Później trafisz na kamienny pierścień: w terminalu obok wybierasz adres z czterech znaków i przechodzisz na inne światy.',
   d(c,w,h,t){tSea(c,w,h,t);const u=(t%6)/6;
    if(u<.5){const k=u/.5;const a=tIso(w*.2,h*.45,0,0);c.save();c.globalAlpha=.9;tIsland(c,w*.18,h*.3,3,t);tIsland(c,w*.7,h*.32,3,t,{g:['#cfd8e2','#e6edf3']});c.restore();
-     const bx=lerp(w*.27,w*.72,ease(k)),by=lerp(h*.62,h*.66,ease(k))+Math.sin(t*3)*2;drawObj(c,{type:'boat',x:0,y:0,id:6},bx,by,t);}
+     const bx=lerp(w*.27,w*.72,ease(k)),by=lerp(h*.62,h*.66,ease(k))+Math.sin(t*3)*2;drawObj(c,{type:'boat',x:0,y:0,id:6,ang:Math.PI/4},bx,by,t);}
    else{const k=(u-.5)/.5;c.fillStyle='rgba(20,10,40,.4)';c.fillRect(0,0,w,h);const pg={type:'portal',x:0,y:0,id:7};const save=dialS;
      dialS={t:k*(DIALT*4+1.5),id:8,seq:[5,0,7,2],o:pg,n:4};drawObj(c,pg,w/2,h/2+70,t);dialS=save;}
    tLabel(c,w/2,26,u<.5?'Łodzią na kolejną wyspę':'Pierścień: inne światy','#ffd98a');}},
