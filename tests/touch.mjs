@@ -126,6 +126,29 @@ console.log('— Mysz i klawiatura —');
   check('klik prowadzi postać', Math.hypot(e.x - d.x, e.y - d.y) > .5, e);
   await m.wheel(0, -300);
   check('rolka przybliża', (await t.state()).zoom > e.zoom);
+
+  // Chodzenie klawiszami: kierunki względem ekranu, po puszczeniu postać staje.
+  const kb = t.page.keyboard;
+  for (const rot of [0, 1]) {
+    if (rot) { await kb.press('e'); await t.page.waitForTimeout(500); }
+    const moved = [];
+    for (const [key, sx, sy] of [['w', 0, -1], ['s', 0, 1], ['a', -1, 0], ['d', 1, 0], ['ArrowUp', 0, -1], ['ArrowDown', 0, 1], ['ArrowLeft', -1, 0], ['ArrowRight', 1, 0]]) {
+      // Start w tym samym, otwartym miejscu na plaży.
+      await t.page.evaluate(() => { const p = window.__AZ.p; p.path = []; p.x = 15; p.y = 26; }); await t.page.waitForTimeout(700);
+      const s0 = await t.page.evaluate(() => { const A = window.__AZ; return A.toScreen(A.p.x, A.p.y).map((v, i) => v - A.toScreen(15, 26)[i]); });
+      await kb.down(key); await t.page.waitForTimeout(450); await kb.up(key); await t.page.waitForTimeout(700);
+      const s1 = await t.page.evaluate(() => { const A = window.__AZ; return { d: A.toScreen(A.p.x, A.p.y).map((v, i) => v - A.toScreen(15, 26)[i]), still: !A.p.path.length, pos: [A.p.x, A.p.y] }; });
+      const dx = s1.d[0] - s0[0], dy = s1.d[1] - s0[1], along = dx * sx + dy * sy;
+      moved.push({ key, ok: along > 15 && s1.still, dx: Math.round(dx), dy: Math.round(dy), still: s1.still, pos: s1.pos });
+    }
+    check(`WSAD i strzałki prowadzą w stronę klawisza (obrót ${rot})`, moved.every(m => m.ok), moved.filter(m => !m.ok));
+  }
+  await kb.press('r'); await t.page.waitForTimeout(300);
+  check('klawisz R otwiera warsztat', await t.page.evaluate(() => window.__AZ.modal));
+  const w0 = await t.state(); await kb.down('w'); await t.page.waitForTimeout(400); await kb.up('w');
+  const w1 = await t.state();
+  check('przy otwartym oknie klawisze nie ruszają postaci', w0.x === w1.x && w0.y === w1.y, { w0, w1 });
+  await kb.press('Escape');
   await t.ctx.close();
 }
 await browser.close(); server.close();
