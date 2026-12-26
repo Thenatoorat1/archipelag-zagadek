@@ -1300,9 +1300,17 @@ function updCine(dt){const c=cine;c.t+=dt;time+=dt*DAY*.75/c.end;c.lt+=dt;zoomMu
   while(c.i<c.seq.length&&c.t>1.4+c.i*c.step){const [id,l]=c.seq[c.i++];const o=objs.find(q=>q.id===id);if(!o)continue;o.lv=l;const [wx,wy]=iso(o.x,o.y);burst(wx,wy-30,'#ffe08a',22,{sp:90,up:70,g:-10});shakeT=Math.max(shakeT,.08);sfx('craft');c.lab=campName(o);c.lt=0;}
   hp=c.stat[0];hunger=c.stat[1];thirst=c.stat[2];warm=c.stat[3];
   if(c.t>=c.end)endTimelapse();}
+/* Logo gry wypalone w kadr klipu, w stylu ekranu tytułowego. Zwraca dolną krawędź. */
+function drawLogo(){const s=Math.round(Math.max(28,Math.min(64,VW*.11,VH*.075))),y1=10+s,y2=y1+s*.86,bot=y2+s*.42;
+  const g=ctx.createLinearGradient(0,0,0,bot+40);g.addColorStop(0,'rgba(6,20,26,.72)');g.addColorStop(.6,'rgba(6,20,26,.4)');g.addColorStop(1,'rgba(6,20,26,0)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,bot+40);
+  ctx.textAlign='center';
+  for(const [t,y,fs,col,mid,low] of [[LL('Archipelag','Archipelago'),y1,s,'#fff3d6','#b56a1a','#6e3a0e'],[LL('Zagadek','of Puzzles'),y2,s*.78,'#ffcf6a','#8a4a10','#4e2808']]){
+    ctx.font=`700 ${fs}px Fredoka, Nunito, sans-serif`;ctx.fillStyle=low;ctx.fillText(t,VW/2,y+s*.11);ctx.fillStyle=mid;ctx.fillText(t,VW/2,y+s*.055);ctx.fillStyle=col;ctx.fillText(t,VW/2,y);}
+  return Math.round(bot);}
 function drawCine(){if(!cine)return;const c=cine;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.textAlign='left';
-  ctx.fillStyle='rgba(6,20,26,.55)';ctx.fillRect(0,0,VW,64);ctx.fillStyle='#f3b23f';ctx.font='700 15px Nunito, sans-serif';ctx.fillText(LL('ARCHIPELAG ZAGADEK','ARCHIPELAGO OF PUZZLES'),18,26);
-  ctx.fillStyle='#f4ead2';ctx.font='700 22px Fredoka, Nunito, sans-serif';ctx.fillText(LL('Przystań · rozbudowa obozu','Haven · camp build-up')+` ${Math.min(c.i,c.seq.length)}/${c.seq.length}`,18,52);
+  const h=drawLogo();
+  ctx.textAlign='center';ctx.font='700 18px Fredoka, Nunito, sans-serif';const sub=LL('Przystań · rozbudowa obozu','Haven · camp build-up')+` ${Math.min(c.i,c.seq.length)}/${c.seq.length}`,sw=ctx.measureText(sub).width+28;
+  ctx.fillStyle='rgba(6,20,26,.62)';ctx.fillRect(VW/2-sw/2,h,sw,30);ctx.fillStyle='#f4ead2';ctx.fillText(sub,VW/2,h+21);
   if(c.lab&&c.lt<1.6){ctx.globalAlpha=Math.min(1,(1.6-c.lt)*2);ctx.textAlign='center';ctx.font='700 26px Fredoka, Nunito, sans-serif';const w2=ctx.measureText(c.lab).width+40;ctx.fillStyle='rgba(6,20,26,.7)';ctx.fillRect(VW/2-w2/2,VH-96,w2,46);ctx.fillStyle='#ffe08a';ctx.fillText(c.lab,VW/2,VH-64);ctx.globalAlpha=1;}}
 function endTimelapse(){const c=cine;cine=null;for(const o of objs)if(o.type==='camp'&&c.orig[o.id]!=null)o.lv=c.orig[o.id];time=c.time0;zoomMul=c.zoom;applyZoom();document.body.classList.remove('cine');snapCam();
   const show=blob=>{const ext=blob&&/mp4/.test(blob.type)?'mp4':'webm';const url=blob?URL.createObjectURL(blob):null;
