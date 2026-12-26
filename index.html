@@ -57,6 +57,9 @@ body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--ink
 #goal{align-self:flex-start;max-width:min(540px,100%);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;padding:7px 12px;font:700 13px/1.4 var(--fb);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #goal b{display:block;font:600 10.5px var(--fd);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
 #toasts{display:flex;flex-direction:column;align-items:center;gap:6px}
+#placeBar{align-self:center;display:flex;align-items:center;gap:10px;max-width:100%;margin-bottom:6px;padding:6px 6px 6px 14px;background:var(--panel-hi);border:1px solid rgba(166,229,127,.55);border-radius:14px;font:700 13.5px/1.35 var(--fb);pointer-events:auto}
+#placeBar[hidden]{display:none}
+body.placing #guide{display:none}
 .toast{background:var(--panel-hi);border:1px solid var(--line);border-radius:12px;padding:7px 14px;font:700 13.5px/1.35 var(--fb);animation:tin .25s ease-out;max-width:92%;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .toast.good{border-color:rgba(166,229,127,.55)}
 .toast.rune{border-color:rgba(127,230,255,.7);color:#e2fbff}
@@ -262,6 +265,7 @@ body.cine>*:not(#c){visibility:hidden!important}
   <div id="goal"><b id="goalKick">Cel</b><span id="goalText"></span></div>
   <div id="toasts"></div>
   <div class="grow"></div>
+  <div id="placeBar" hidden><span id="placeText"></span><button id="placeX" class="btn ghost sm"></button></div>
   <button id="ctxBtn" class="btn ghost sm" hidden>Ustaw głazy od nowa</button>
   <div class="bottom">
     <div id="inv"></div>
@@ -1286,7 +1290,7 @@ function drawGuide(ts){if(!guide||modalOpen)return;const s=GUIDE[guide.i];if(!s.
   const ay=sy-58*S+b;ctx.fillStyle='#f3b23f';ctx.strokeStyle='#2b1a05';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,ay+22);ctx.lineTo(sx-14,ay);ctx.lineTo(sx-6,ay);ctx.lineTo(sx-6,ay-16);ctx.lineTo(sx+6,ay-16);ctx.lineTo(sx+6,ay);ctx.lineTo(sx+14,ay);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
 
 /* Test hook for the automated checks in tests/ (read-only helpers). */
-window.__AZ={checkAll,checkLevel,genDaily,dayKey,startDaily,finishDaily,visit:id=>gotoLevel(id,null,null),interact:o=>interact(o),walk:(x,y,cb)=>goNear(x,y,1,cb||(()=>{})),get objs(){return objs;},get p(){return p;},get hp(){return hp;},get modal(){return modalOpen;},get title(){return titleOn;},get RUN(){return RUN;},get lv(){return lv.id;},startTimelapse,get cine(){return !!cine;},get guide(){return guide&&guide.i;},get pan(){return{x:panX,y:panY};},get zoom(){return zoomMul;},get marks(){return marks.length;},walkable,toScreen:(x,y)=>{const [wx,wy]=iso(x,y);return[(wx-cam.x)*S+VW/2,(wy-cam.y)*S+VH/2];},LVDEF};
+window.__AZ={useItem:k=>useItem(k),placeSpots:k=>placeSpots(k),get inv(){return inv;},tileScreen:(x,y)=>{const [a,b]=iso(x,y);return[(a-cam.x)*S+VW/2,(b-cam.y)*S+VH/2];},get placing(){return placing&&placing.k;},checkAll,checkLevel,genDaily,dayKey,startDaily,finishDaily,visit:id=>gotoLevel(id,null,null),interact:o=>interact(o),walk:(x,y,cb)=>goNear(x,y,1,cb||(()=>{})),get objs(){return objs;},get p(){return p;},get hp(){return hp;},get modal(){return modalOpen;},get title(){return titleOn;},get RUN(){return RUN;},get lv(){return lv.id;},startTimelapse,get cine(){return !!cine;},get guide(){return guide&&guide.i;},get pan(){return{x:panX,y:panY};},get zoom(){return zoomMul;},get marks(){return marks.length;},walkable,toScreen:(x,y)=>{const [wx,wy]=iso(x,y);return[(wx-cam.x)*S+VW/2,(wy-cam.y)*S+VH/2];},LVDEF};
 
 
 /* ================= STATE ================= */
@@ -3477,32 +3481,61 @@ function useItem(k){
   if(k==='ring'){toast('Fragment starożytnego pierścienia. Pasuje do pozostałych.');return;}
   if(k==='dudnik'){if(lv.id!==5){toast('Dudnik działa tylko na wydmach Wyspy Piasków.');return;}const [px,py]=[Math.round(p.x),Math.round(p.y)];for(const [a,b2] of [[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,-1]]){const x=px+a,y=py+b2;if(inb(x,y)&&T[idx(x,y)]===DUNE&&!grid[idx(x,y)]){inv.dudnik--;invDirty=true;put('dudnik',x,y,{t:25});sfx('build');toast('Dudnik stuka w wydmę. Robal popłynie do niego, a nie do ciebie. Odsuń się!','good');return;}}toast('Wbij dudnik w wydmę obok siebie.');return;}
   if(k==='o2'){if(!lv.def.space){toast('Butla tlenu. Przyda się na Księżycu.');return;}if(oxy>=99){toast('Masz pełny zapas tlenu.');return;}inv.o2--;invDirty=true;oxy=Math.min(100,oxy+50);playS('oxygen',.7);floatText(Math.round(p.x),Math.round(p.y),'+50% tlenu','#9ff0ff');return;}
-  if(k==='pit'){if(!tools.shovel){toolNeed('łopata');return;}startAction(1.6,'dig',()=>{wearTool('shovel');placeBuilding('pit');});sfx('dig');return;}
+  if(k==='pit'){if(!tools.shovel){toolNeed('łopata');return;}startPlacing('pit');return;}
   if(k==='coconut'){inv.coconut--;invDirty=true;hunger=Math.min(100,hunger+8);drink(18,'Kokosowe mleko gasi pragnienie.');return;}
   if(k==='flask'){toast('Pusta manierka. Napełnij ją w strumieniu, źródle, stawie, łapaczu deszczówki albo w jaskini.');return;}
   if(k==='shroom'){if(!(inv[k]>0))return;if(!flags.shroomWarn){flags.shroomWarn=1;toast('Czerwone z białymi kropkami… Na pewno? Stuknij jeszcze raz, by zjeść. Zielarka Wanda robi z nich napary.','bad');return;}inv[k]--;invDirty=true;sfx('eat');hunger=Math.min(100,hunger+6);startPoison();return;}
   if(FOOD[k]){if(!(inv[k]>0))return;if(hunger>=99){toast('Nie jesteś głodny');return;}inv[k]--;hunger=Math.min(100,hunger+FOOD[k]);if(k==='fishsoup')thirst=Math.min(100,thirst+30);if(k==='stew')thirst=Math.min(100,thirst+10);if(k==='feast')hp=Math.min(100,hp+30);invDirty=true;sfx('eat');gainXp('surv',1);floatText(Math.round(p.x),Math.round(p.y),`+${FOOD[k]} sytości`,'#c8f59c');
     if(k==='fish'||k==='meat')toast('Surowe słabo syci. Upiecz przy ognisku albo uwędź.');return;}
   if(k==='potion'){if(hp>=100){toast('Jesteś zdrowy jak ryba');return;}inv.potion--;hp=Math.min(100,hp+50);invDirty=true;sfx('eat');floatText(Math.round(p.x),Math.round(p.y),'+50 zdrowia','#ff9aa6');return;}
-  if(PLACE[k])return placeBuilding(k);
+  if(PLACE[k])return startPlacing(k);
   if(k==='torch'){if(p.lightOn)toast(`Pochodnia płonie jeszcze ${Math.ceil(torchT)} s.`);else if(darkness()>.1){p.lightOn=true;if(torchT<=0){inv.torch--;torchT=TORCH_T;invDirty=true;}}else toast('Pochodnia zapali się sama, gdy zapadnie zmrok.');return;}
   const info=ITEMINFO;
   toast(info[k]||`${ITEMS[k]}: ${inv[k]} szt. Przyda się w Warsztacie.`);
 }
-function placeBuilding(k){
-  const [px,py]=[Math.round(p.x),Math.round(p.y)];
-  const free=(x,y)=>inb(x,y)&&walkT(T[idx(x,y)])&&T[idx(x,y)]!==STEP&&!grid[idx(x,y)]&&!Br[idx(x,y)]&&!(x===px&&y===py);
-  if(k==='pen'){
-    const dirs=[[2,0],[0,2],[-2,0],[0,-2],[2,2],[-2,-2],[2,-2],[-2,2],[3,0],[0,3],[-3,0],[0,-3]].sort((a,b)=>((b[0]-b[1])*p.face)-((a[0]-a[1])*p.face));
-    for(const [a,b] of dirs){const cx=px+a,cy=py+b;let ok=true;for(let j=-1;j<=1&&ok;j++)for(let i=-1;i<=1;i++)if(!free(cx+i,cy+j)){ok=false;break;}
-      if(ok){const sp=[];for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)sp.push([i,j]);put('pen',cx,cy,{animals:[],stock:{meat:0,hide:0},timer:0},sp);done();return;}}
-    toast('Zagroda potrzebuje wolnego placu 3×3 obok ciebie.','bad');return;
-  }
-  const cand=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].map(([a,b])=>{const q=rd(a,b);return{a,b,s:(q[0]-q[1])*p.face};}).sort((u,v)=>v.s-u.s);
-  for(const {a,b} of cand){const x=px+a,y=py+b;if(free(x,y)){put(k,x,y,k==='smoker'?{load:0,t:0,ready:0}:(k==='collector'||k==='pit')?{fill:0}:{});done();return;}}
-  toast('Brak miejsca obok. Odsuń się od przeszkód.','bad');
-  function done(){inv[k]--;invDirty=true;flags['built_'+k]=1;sfx('build');gainXp('surv',5);
-    toast({campfire:'Ognisko rozpalone. Stuknij je z rybą lub mięsem w plecaku.',torchpost:'Słup z pochodnią stoi. Nocą da bezpieczne światło.',shelter:'Szałas gotowy! Tu wrócisz, gdy zemdlejesz. Nocą prześpisz w nim noc.',smoker:'Wędzarnia gotowa. Stuknij ją z surowym mięsem w plecaku.',pen:'Zagroda gotowa. Stuknij ją, by zwabić zwierzę jagodami.',collector:'Łapacz deszczówki stoi. W deszczu napełni się czystą wodą.',pit:'Dół wykopany. W deszczu zbierze się w nim woda.'}[k],'good');save();}
+/* Stawianie: gracz sam wybiera pole dookoła siebie. placing={k,lv,x,y}, gdzie x,y to pole postaci. */
+let placing=null;
+function freePlot(x,y){return inb(x,y)&&walkT(T[idx(x,y)])&&T[idx(x,y)]!==STEP&&!grid[idx(x,y)]&&!Br[idx(x,y)]&&!(x===Math.round(p.x)&&y===Math.round(p.y));}
+function footprint(k){const sp=[];if(k!=='pen')return[[0,0]];for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)sp.push([i,j]);return sp;}
+/* Pola, które można wskazać. Zagroda ma 3×3, więc wskazuje się jej środek dwa (w ciasnocie trzy) pola od postaci. */
+function placeSpots(k){
+  const px=Math.round(p.x),py=Math.round(p.y),fits=([a,b])=>footprint(k).every(([i,j])=>freePlot(px+a+i,py+b+j));
+  const ring=r=>[[r,0],[0,r],[-r,0],[0,-r],[r,r],[-r,-r],[r,-r],[-r,r]].filter(fits);
+  let d=ring(k==='pen'?2:1);if(k==='pen'&&!d.length)d=ring(3);
+  return d.map(([a,b])=>[px+a,py+b]);
+}
+function startPlacing(k){
+  if(!(inv[k]>0))return;
+  p.path=[];p.after=null;p.target=null;p.action=null;
+  if(!placeSpots(k).length){toast(k==='pen'?'Zagroda potrzebuje wolnego placu 3×3 obok ciebie.':'Brak miejsca obok. Odsuń się od przeszkód.','bad');return;}
+  placing={k,lv:lv.id,x:Math.round(p.x),y:Math.round(p.y)};centerCam();
+  $('#placeText').textContent=k==='pit'?LL('Wskaż pole, na którym wykopać dół.','Pick where to dig the pit.'):k==='pen'?LL('Wskaż środek zagrody (zajmie 3×3).','Pick the middle of the pen (3×3).'):LL('Wskaż pole dla: ','Pick a spot for: ')+_t(ITEMS[k])+'.';
+  $('#placeX').textContent=LL('Anuluj','Cancel');$('#placeBar').hidden=false;document.body.classList.add('placing');
+}
+function stopPlacing(){placing=null;$('#placeBar').hidden=true;document.body.classList.remove('placing');}
+/* Anuluj, gdy postać zmieniła pole (np. robal ją odrzucił), wyspę albo przedmiot zniknął. */
+function checkPlacing(){if(placing&&(placing.lv!==lv.id||!(inv[placing.k]>0)||fainting||cine||Math.round(p.x)!==placing.x||Math.round(p.y)!==placing.y))stopPlacing();}
+function screenTile(sx,sy){const wx=(sx-VW/2)/S+cam.x,wy=(sy-VH/2)/S+cam.y;return urv(Math.round((wx/HW+wy/HH)/2),Math.round((wy/HH-wx/HW)/2));}
+function placeTap(sx,sy){
+  const k=placing.k,[tx,ty]=screenTile(sx,sy),hit=placeSpots(k).find(([x,y])=>x===tx&&y===ty);
+  stopPlacing();if(!hit)return;
+  faceTo(tx,ty);
+  if(k==='pit'){startAction(1.6,'dig',()=>{if(!freePlot(tx,ty))return;wearTool('shovel');placeBuilding(k,tx,ty);});sfx('dig');return;}
+  placeBuilding(k,tx,ty);
+}
+function drawPlacing(ts,outline){
+  if(!placing)return;
+  const spots=placeSpots(placing.k),h=hoverPt?screenTile(hoverPt.x,hoverPt.y):null,on=h&&spots.find(([x,y])=>x===h[0]&&y===h[1]);
+  const tile=(x,y,fill,line,w)=>{const [cx,cy]=iso(x,y);diamond(ctx,cx,cy,HW-3,HH-2);if(fill){ctx.fillStyle=fill;ctx.fill();}ctx.strokeStyle=line;ctx.lineWidth=w;ctx.stroke();};
+  const a=.75+Math.sin(ts*4)*.2;
+  if(on&&placing.k==='pen')for(const [i,j] of footprint('pen'))tile(on[0]+i,on[1]+j,outline?null:'rgba(166,229,127,.3)','rgba(166,229,127,.6)',1);
+  for(const [x,y] of spots){const sel=on&&on[0]===x&&on[1]===y;tile(x,y,outline?null:sel?'rgba(166,229,127,.55)':'rgba(166,229,127,.26)',`rgba(214,255,170,${sel?1:a})`,sel?3:2);}
+}
+function placeBuilding(k,x,y){
+  if(!(inv[k]>0)||!footprint(k).every(([i,j])=>freePlot(x+i,y+j))){toast('Brak miejsca obok. Odsuń się od przeszkód.','bad');return;}
+  put(k,x,y,k==='pen'?{animals:[],stock:{meat:0,hide:0},timer:0}:k==='smoker'?{load:0,t:0,ready:0}:(k==='collector'||k==='pit')?{fill:0}:{},k==='pen'?footprint(k):undefined);
+  inv[k]--;invDirty=true;flags['built_'+k]=1;sfx('build');gainXp('surv',5);
+    toast({campfire:'Ognisko rozpalone. Stuknij je z rybą lub mięsem w plecaku.',torchpost:'Słup z pochodnią stoi. Nocą da bezpieczne światło.',shelter:'Szałas gotowy! Tu wrócisz, gdy zemdlejesz. Nocą prześpisz w nim noc.',smoker:'Wędzarnia gotowa. Stuknij ją z surowym mięsem w plecaku.',pen:'Zagroda gotowa. Stuknij ją, by zwabić zwierzę jagodami.',collector:'Łapacz deszczówki stoi. W deszczu napełni się czystą wodą.',pit:'Dół wykopany. W deszczu zbierze się w nim woda.'}[k],'good');save();
 }
 function craft(r){
   for(const [k,v] of Object.entries(r.need))if((inv[k]||0)<v)return;if(r.req&&!tools[r.req])return;
@@ -3989,7 +4022,7 @@ function objective(){
   return'Wróć na powierzchnię po drabinie.';
 }
 let modalOpen=false;
-function openModal(html){$('#card').innerHTML=html;$('#modal').hidden=false;modalOpen=true;AD.gp(false);}
+function openModal(html){stopPlacing();$('#card').innerHTML=html;$('#modal').hidden=false;modalOpen=true;AD.gp(false);}
 function closeModal(){$('#modal').hidden=true;modalOpen=false;if(!titleOn)AD.gp(true);if(!creatorOpen)$('#card').classList.remove('wide');}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!$('#card').dataset.lock)closeModal();});
 let craftTab='ready';
@@ -4352,6 +4385,7 @@ function pick(sx,sy){
 }
 function onTap(sx,sy){
   if(modalOpen||fainting||cine)return;audioInit();
+  if(placing){placeTap(sx,sy);return;}
   const h=pick(sx,sy);if(!h)return;p.target=null;
   if(h.kind==='c'){attack(h.c);return;}
   if(h.kind==='o'){marks.push({x:h.o.x,y:h.o.y,t:0});interact(h.o);return;}
@@ -4558,7 +4592,8 @@ function render(ts){
   ctx.restore();
   for(const o of objs){if(o.type==='pen'){const [cx,cy]=iso(o.x,o.y);if(inView(cx,cy))drawPenFloor(ctx,o);}}
   // hover (tile highlight)
-  hover=hoverPt&&!modalOpen?pick(hoverPt.x,hoverPt.y):null;
+  checkPlacing();drawPlacing(ts,false);
+  hover=hoverPt&&!modalOpen&&!placing?pick(hoverPt.x,hoverPt.y):null;
   cv.style.cursor=midDrag||down&&down.pan?'grabbing':hover&&(hover.kind!=='t'||true)?'pointer':'default';
   if(hover){const tiles=hover.kind==='c'?[[Math.round(hover.c.x),Math.round(hover.c.y)]]:hover.kind==='o'?(hover.o.span||[[0,0]]).map(([a,b])=>[hover.o.x+a,hover.o.y+b]):[[hover.x,hover.y]];
     for(const [x,y] of tiles){const [cx,cy]=iso(x,y);diamond(ctx,cx,cy,HW-1,HH-.5);ctx.fillStyle='rgba(255,246,210,.16)';ctx.fill();ctx.strokeStyle='rgba(255,246,210,.85)';ctx.lineWidth=1.6;ctx.stroke();}}
@@ -4639,6 +4674,7 @@ function render(ts){
   if(rain>.02&&!lv.def.cave){ctx.fillStyle=WX.type==='acid'?`rgba(60,70,20,${.2*rain})`:`rgba(25,35,55,${.2*rain})`;ctx.fillRect(0,0,VW,VH);ctx.strokeStyle=`rgba(200,220,255,${.12*rain})`;ctx.lineWidth=1.1;ctx.beginPath();const n=Math.floor(90*rain);
     for(let i=0;i<n;i++){const sp=.8+hash(i,3,1)*.5,x=((hash(i,1,1)*(VW+60)+ts*60*sp)%(VW+60))-30,y=((hash(i,2,1)*(VH+60)+ts*820*sp)%(VH+60))-30;ctx.moveTo(x,y);ctx.lineTo(x-4,y+15);}ctx.stroke();
     ctx.strokeStyle=`rgba(220,235,255,${.3*rain})`;const ph=(ts*3)%1;for(let i=0;i<Math.floor(30*rain);i++){const k=Math.floor(ts*3)+i*7,x=hash(k,5,2)*VW,y=hash(k,6,2)*VH;ctx.beginPath();ctx.ellipse(x,y,2+ph*7,1+ph*3,0,0,Math.PI*2);ctx.stroke();}}
+  if(placing){ctx.globalAlpha=dk>.25?1:.55;ctx.setTransform(DPR*S,0,0,DPR*S,DPR*(VW/2-cam.x*S+shx),DPR*(VH/2-cam.y*S+shy));drawPlacing(ts,true);ctx.globalAlpha=1;ctx.setTransform(DPR,0,0,DPR,0,0);}
   drawVision();drawScannerPointer();drawGuide(ts);drawCine();
   {const tint={3:'rgba(170,200,255,.07)',4:'rgba(255,80,30,.07)',5:'rgba(255,200,120,.06)',7:'rgba(150,170,230,.05)',8:'rgba(170,90,255,.06)'}[lv.id];if(tint){ctx.fillStyle=tint;ctx.fillRect(0,0,VW,VH);}if(wxI('ash')>.05){ctx.fillStyle=`rgba(60,50,45,${.18*WX.i})`;ctx.fillRect(0,0,VW,VH);}}
   if(flashT>0){ctx.fillStyle=`rgba(230,240,255,${flashT*1.6})`;ctx.fillRect(0,0,VW,VH);flashT=Math.max(0,flashT-.016);}
@@ -4725,11 +4761,13 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;e.preventDefault();
   if(creatorOpen||cine)return;
   if(tutOn){const x=$('#mClose');if(x)x.click();return;}
+  if(placing&&!modalOpen&&!titleOn){stopPlacing();return;}
   if(titleOn){const back=$('#tBack');if(back){back.click();return;}const r=$('#tResume');if(r)r.click();return;}
   if(modalOpen){if(!$('#card').dataset.lock){const x=$('#mClose');if(x)x.click();else closeModal();}return;}
   save();openIntro(true);
 },true);
 $('#ctrBtn').onclick=centerCam;
+$('#placeX').onclick=stopPlacing;
 function rotateCam(d){ROT=(ROT+d+4)%4;try{localStorage.setItem('wyspa-rot',ROT);}catch(e){}buildTerrain();snapCam();hover=null;}
 $('#rotL').onclick=()=>rotateCam(-1);$('#rotR').onclick=()=>rotateCam(1);$('#skillBtn').onclick=()=>{audioInit();openSkills();};$('#avatarBtn').onclick=()=>{audioInit();openSkills();};
 let avKey='',avT=0;function paintAvatar(force){const st=playerStyle(),k=JSON.stringify(st);if(!force&&k===avKey)return;avKey=k;const cv2=$('#avCv'),x=cv2.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,104,104);x.translate(-6,-2);x.scale(1.16,1.16);drawPortrait(x,st,'#2e5a64');}
