@@ -2267,7 +2267,7 @@ function inkLine(c,pts,col=INK,w=.7){trace(c,pts,false);c.strokeStyle=col;c.line
 function drawTool(c,tool){
   if(!tool)return;const wood='#8a5c34';
   if(tool==='axe'||tool==='pick'){rr(c,-1.4,3,2.8,23,1.2);inkP(c,wood);
-    if(tool==='axe'){inkPath(c,[[-2.4,18.5],[2,18.5],[6,17.5,9.5,14.5],[12.5,20.5,9.5,27.5],[6,24.5,2,24.5],[-2.4,24.5]],'#8f959c');inkPath(c,[[9.5,14.5],[12.5,20.5,9.5,27.5],[9.6,20.5,9.5,14.5]],'#dfe5ea',.5);}
+    if(tool==='axe'){c.scale(-1,1);/* ostrze po stronie, w którą idzie zamach */inkPath(c,[[-2.4,18.5],[2,18.5],[6,17.5,9.5,14.5],[12.5,20.5,9.5,27.5],[6,24.5,2,24.5],[-2.4,24.5]],'#8f959c');inkPath(c,[[9.5,14.5],[12.5,20.5,9.5,27.5],[9.6,20.5,9.5,14.5]],'#dfe5ea',.5);}
     else inkPath(c,[[-12,17],[-5,24.5,0,24.5],[5,24.5,12,17],[5,20.5,0,20.5],[-5,20.5,-12,17]],'#98a0a8');}
   else if(tool==='sword'||tool==='sword2'){rr(c,-1.5,7.5,3,6.5,1);inkP(c,'#5a3a22');inkPath(c,[[-2.5,15.5],[2.5,15.5],[2.2,33],[0,38],[-2.2,33]],tool==='sword2'?'#9fe6ff':'#b9bec4');inkLine(c,[[-.5,17],[-.5,33]],'rgba(255,255,255,.85)',.9);rr(c,-5.4,13.4,10.8,2.8,1.2);inkP(c,'#c8a050');}
   else if(tool==='sword3'){rr(c,-1.3,-8,2.6,48,1.2);inkP(c,'#7a5432');inkPath(c,[[0,53],[4.4,42],[0,38],[-4.4,42]],'#c8ccd2');inkLine(c,[[0,50],[0,41]],'rgba(255,255,255,.8)',.8);rr(c,-2,34,4,3.4,1);inkP(c,'#b0402c');}
@@ -2368,7 +2368,7 @@ function drawHead(c,s,M,o={}){
   if(s.suit){rr(c,-7.4,ry+1.4,14.8,3.6,1.7);inkP(c,'#dfe4e8');glow(c,g=>{g.beginPath();g.ellipse(.5,-.8,rx+4,ry+4,0,0,6.28);g.fillStyle='rgba(160,205,245,.2)';g.fill();g.strokeStyle=INK;g.lineWidth=2.5;g.stroke();g.strokeStyle='#eef6ff';g.lineWidth=1.2;g.stroke();inkLine(g,[[-7.6,-3.6],[-6.6,-7.6,-2.6,-9]],'rgba(255,255,255,.9)',1.8);},false);}
 }
 
-const HEADK=1.17,TOOLUP={axe:1,pick:1,sword:1,sword2:1,saber:1,sword4:1,dagger:1},BLADE={sword:1,sword2:1,saber:1,sword4:1,dagger:1},POLE={sword3:1,glaive:1};
+const HEADK=1.17,TOOLUP={axe:1,pick:1,sword:1,sword2:1,saber:1,sword4:1,dagger:1},BLADE={axe:1,pick:1,sword:1,sword2:1,saber:1,sword4:1,dagger:1},POLE={sword3:1,glaive:1};
 function drawPerson(c,cx,cy,o){
   const s=o.st,hgt=s.height||1,bld=s.build||1;
   if(!o.alpha)shadow(c,cx,cy+1,9*bld+2,5,.3);
