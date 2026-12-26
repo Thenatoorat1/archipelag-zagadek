@@ -4688,12 +4688,13 @@ function render(ts){
   // tall sort
   const talls=[];
   for(const o of objs){if(FLAT[o.type])continue;let dx=o.x,dy=o.y;if(o.anim){const e=o.anim*o.anim;dx=o.x+(o.fx-o.x)*e;dy=o.y+(o.fy-o.y)*e;}const [cx,cy]=iso(dx,dy);if(!(cx>vx0-60&&cx<vx1+60&&cy>vy0&&cy<vy1+120))continue;
-    if(o.type==='pen'){const E4=[[o.x-1.5,o.y-1.5,o.x+1.5,o.y-1.5],[o.x-1.5,o.y-1.5,o.x-1.5,o.y+1.5],[o.x+1.5,o.y-1.5,o.x+1.5,o.y+1.5],[o.x-1.5,o.y+1.5,o.x+1.5,o.y+1.5]].sort((e,f)=>dep((e[0]+e[2])/2,(e[1]+e[3])/2)-dep((f[0]+f[2])/2,(f[1]+f[3])/2)),od=dep(o.x,o.y);
-      talls.push({d:od-3,f:()=>{fenceLine(ctx,...E4[0]);fenceLine(ctx,...E4[1]);}});
+    if(o.type==='pen'){
+      /* Płot po jednym odcinku na pole, każdy z własną głębią: inaczej wchodzi na postacie i pod drzewa obok. */
+      for(const k of [-1,0,1])for(const [ax,ay,bx,by] of [[k-.5,-1.5,k+.5,-1.5],[k-.5,1.5,k+.5,1.5],[-1.5,k-.5,-1.5,k+.5],[1.5,k-.5,1.5,k+.5]])talls.push({d:dep(o.x+(ax+bx)/2,o.y+(ay+by)/2),f:()=>fenceLine(ctx,o.x+ax,o.y+ay,o.x+bx,o.y+by)});
       const A=o._a||(o._a=[]);while(A.length<o.animals.length)A.push({x:o.x+(Math.random()-.5),y:o.y+(Math.random()-.5),tx:o.x,ty:o.y,t:0,face:1,ph:0,mv:false,flash:0});A.length=o.animals.length;
       A.forEach((a,i)=>{a.t-=1/60;if(a.t<=0){a.tx=o.x+(Math.random()-.5)*2;a.ty=o.y+(Math.random()-.5)*2;a.t=1+Math.random()*3;}const vx=a.tx-a.x,vy=a.ty-a.y,d=Math.hypot(vx,vy);a.mv=d>.05;if(a.mv){a.x+=vx/d*.02;a.y+=vy/d*.02;a.ph+=.05;{const q=rd(vx,vy);a.face=(q[0]-q[1])>0?1:-1;}}
         const [ax,ay]=iso(a.x,a.y);talls.push({d:dep(a.x,a.y),f:()=>o.animals[i].kind==='boar'?drawBoar(ctx,ax,ay,a,ts):o.animals[i].kind==='skitter'?drawSkitter(ctx,ax,ay,a,ts):drawRabbit(ctx,ax,ay,a,ts)});});
-      talls.push({d:od+3,f:()=>{fenceLine(ctx,...E4[2]);fenceLine(ctx,...E4[3]);}});continue;}
+      continue;}
     talls.push({o,d:dep(dx,dy)-(o.type==='stump'?.3:0)+(o.type==='boat'?-.6:0),cx,cy});}
   for(const c of crit){const [cx,cy]=iso(c.x,c.y);if(inView(cx,cy))talls.push({c,d:dep(c.x,c.y),cx,cy});}
   for(const m of mobs){const [cx,cy]=iso(m.x,m.y);if(inView(cx,cy))talls.push({c:m,d:dep(m.x,m.y)+.4,cx,cy});}
