@@ -19,12 +19,16 @@ i wejdź na http://localhost:8000. Gra działa też z GitHub Pages.
 - Przeciągnięcie lewym przyciskiem myszy lub wciśniętą rolką: przesuwanie mapy
 - Rolka: przybliżanie, C: powrót kamery do postaci
 - Q / E: obrót kamery
-- Telefon: stuknięcie to ruch, przeciągnięcie palcem przesuwa mapę, dwa palce przybliżają
+- Telefon: stuknięcie to ruch, przeciągnięcie palcem przesuwa mapę, dwa palce przybliżają. Przyciski z boku chowają się pod ⋯, a ramka celu zwija się po chwili (stuknięcie ją rozwija)
+- Łowienie: z wędką stuknij morze, a gdy spławik zanurkuje, stuknij „Zacinaj!” (albo Spacja)
+- B: album odkryć
 
 ## Zawartość
 
 - 17 map plus Wyspa dnia: Wyspa Latarni, Wyspa Mgieł, Jaskinia Echa, Wyspa Szronu, Wyspa Ognia, Wyspa Piasków, Wyspa Pierścienia, Księżyc, Veyra
 - Głód, pragnienie, temperatura, tlen, pogoda, dzień i noc
+- Lis Rudek: oswojony jedzeniem chodzi za tobą i wywęsza pamiątki, po jednej na wyspie
+- Album odkryć: wyspy, ryby i stworzenia
 - Kreator postaci, umiejętności, warsztat, zadania od postaci
 - Muzyka i efekty dźwiękowe wygenerowane w Magnific
 
@@ -50,5 +54,7 @@ node tests/check.mjs 60
 Sprawdza, czy na każdej wyspie da się dojść do wszystkich kluczowych obiektów, czy generator Wyspy dnia daje rozwiązywalne wyspy przez 60 kolejnych dni i czy bot przechodzi dzisiejszą wyspę. `node tests/touch.mjs` sprawdza sterowanie dotykiem, myszą i klawiszem C.
 
 `node tests/return.mjs` sprawdza powroty: zapis nie ginie z ekranu tytułowego, obóz rośnie pod nieobecność (jeden dzień obozu na 8 godzin, najwyżej trzy), seria dni na Wyspie dnia odblokowuje nakrycia głowy.
+
+`node tests/fox.mjs` sprawdza lisa, łowienie, album i zwinięte przyciski na telefonie.
 
 Testy uruchamiają się też automatycznie w GitHub Actions przy każdym pushu.
