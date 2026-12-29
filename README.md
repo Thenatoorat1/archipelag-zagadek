@@ -29,6 +29,8 @@ i wejdź na http://localhost:8000. Gra działa też z GitHub Pages.
 - Głód, pragnienie, temperatura, tlen, pogoda, dzień i noc
 - Lis Rudek: oswojony jedzeniem chodzi za tobą i wywęsza pamiątki, po jednej na wyspie
 - Album odkryć: wyspy, ryby i stworzenia
+- Ozdoby Przystani (Warsztat → Ozdoby): lampion, flaga, rabatka, ławka i kolor żagla
+- Delfiny, mewy, ławice i spadające gwiazdy, a między wyspami widok płynącej łodzi (stuknięcie pomija)
 - Kreator postaci, umiejętności, warsztat, zadania od postaci
 - Muzyka i efekty dźwiękowe wygenerowane w Magnific
 
@@ -56,5 +58,7 @@ Sprawdza, czy na każdej wyspie da się dojść do wszystkich kluczowych obiekt�
 `node tests/return.mjs` sprawdza powroty: zapis nie ginie z ekranu tytułowego, obóz rośnie pod nieobecność (jeden dzień obozu na 8 godzin, najwyżej trzy), seria dni na Wyspie dnia odblokowuje nakrycia głowy.
 
 `node tests/fox.mjs` sprawdza lisa, łowienie, album i zwinięte przyciski na telefonie.
+
+`node tests/extras.mjs` sprawdza lot przedmiotów do plecaka, ozdoby, morze i rejs.
 
 Testy uruchamiają się też automatycznie w GitHub Actions przy każdym pushu.
