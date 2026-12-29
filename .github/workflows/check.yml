@@ -18,3 +18,6 @@ jobs:
       - run: node tests/return.mjs
         env:
           CHROME: /usr/bin/google-chrome
+      - run: node tests/fox.mjs
+        env:
+          CHROME: /usr/bin/google-chrome
